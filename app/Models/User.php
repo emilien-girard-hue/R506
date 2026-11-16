@@ -44,4 +44,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function auteur()
+    {
+        return $this->hasOne(Auteur::class);
+    }
+
+    public function commentaire()
+    {
+        return $this->hasMany(Commentaire::class);
+    }
 }

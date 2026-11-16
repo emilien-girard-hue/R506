@@ -89,8 +89,10 @@ Route::get('/contenus/{id}/commentaires', [CommentaireController::class, 'index'
 // Routes protégées (écriture)
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/contenus', [ContenuController::class, 'store']);
-    Route::put('/contenus/{id}', [ContenuController::class, 'update']);
+    Route::put('/contenus/{id}', [ContenuController::class, 'update'])->middleware("can:update, contenu");
     Route::delete('/contenus/{id}', [ContenuController::class, 'destroy']);
+    Route::post('/contenus/{id}/commentaires', [CommentaireController::class, 'store']);
+    Route::delete('/contenus/{contenu}/commentaires/{commentaire}', [CommentaireController::class, 'destroy'])->middleware('can:delete,commentaire');
 
     Route::post('/auteurs', [AuteurController::class, 'store']);
     Route::put('/auteurs/{id}', [AuteurController::class, 'update']);

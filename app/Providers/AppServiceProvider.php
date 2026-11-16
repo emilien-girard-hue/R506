@@ -12,12 +12,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Register any application services.
      */
-    public function register(): void
-    {
-        RateLimiter::for('register', function (Request $request) {
-            return Limit::perMinute(3)->by($request->ip());
-        });
-    }
+    public function register(): void {}
 
     /**
      * Bootstrap any application services.
@@ -26,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
+        });
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(3)->by($request->ip());
         });
     }
 }

@@ -2,20 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreAuteurRequest;
 use App\Http\Requests\StoreContenuRequest;
-use App\Http\Requests\StoreNewContenuRequest;
 use App\Http\Resources\ContenuResource;
-use App\Models\Auteur;
 use App\Models\Categorie;
-use App\Models\Commentaire;
 use App\Models\Contenu;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ContenuController extends Controller
 {
+    use AuthorizesRequests;
     //                                  CODE DU TP2
 
     // private array $contenus = [
@@ -137,18 +135,18 @@ class ContenuController extends Controller
     // }
 
 
-    public function update(StoreContenuRequest $request, $id)
-    {
-        $contenu = Contenu::find($id);
-        if (!$contenu) {
-            return response()->json(
-                ['message' => 'Contenu introuvable .'],
-                404
-            );
-        }
-        $contenu->update($request->validated());
-        return response()->json(['data' => $contenu], 200);
-    }
+    // public function update(StoreContenuRequest $request, $id)
+    // {
+    //     $contenu = Contenu::find($id);
+    //     if (!$contenu) {
+    //         return response()->json(
+    //             ['message' => 'Contenu introuvable .'],
+    //             404
+    //         );
+    //     }
+    //     $contenu->update($request->validated());
+    //     return response()->json(['data' => $contenu], 200);
+    // }
 
     public function destroy($id)
     {
@@ -159,6 +157,7 @@ class ContenuController extends Controller
                 404
             );
         }
+        $this->authorize("delete", $contenu);
         $contenu->delete();
         return response()->json(null, 204);
     }
@@ -205,5 +204,20 @@ class ContenuController extends Controller
         $q = $request->query('q');
         $resultats = DB::select("SELECT * FROM contenus WHERE titre LIKE '%$q%'");
         return response()->json(['data' => $resultats], 200);
+    }
+
+    public function update(StoreContenuRequest $request, $id)
+    {
+        $contenu = Contenu::find($id);
+
+        if (!$contenu) {
+            return response()->json(['message' => 'Contenu introuvable.'], 404);
+        }
+
+        $this->authorize('update', $contenu);
+
+        $contenu->update($request->validated());
+
+        return response()->json(['data' => $contenu], 200);
     }
 }

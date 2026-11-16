@@ -16,9 +16,10 @@ class CommentaireResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'texte' => $this->texte,
+            'user_id' => $this->user_id,
             'nom_auteur' => $this->nom_auteur,
-            'texte' => $this->text,
-            'date' => $this->create_at,
+            'created_at' => $this->created_at,
         ];
     }
 }
