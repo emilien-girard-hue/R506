@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Jobs\ExporterContenusCsv;
 use App\Http\Requests\StoreContenuRequest;
 use App\Http\Resources\ContenuResource;
 use App\Models\Categorie;
@@ -10,6 +12,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ContenuController extends Controller
 {
@@ -219,5 +222,22 @@ class ContenuController extends Controller
         $contenu->update($request->validated());
 
         return response()->json(['data' => $contenu], 200);
+    }
+
+    public function export()
+    {
+        ExporterContenusCsv::dispatch();
+        return response()->json(['message' => 'Export en cours...'], 202);
+    }
+
+    public function getExport()
+    {
+        $chemin = 'exports/contenus.csv';
+
+        if (Storage::disk('local')->exists($chemin)) {
+            return response()->download(Storage::disk("local")->path($chemin));
+        }
+
+        return response()->json(['message' => 'Export pas encore disponible...'], 404);
     }
 }

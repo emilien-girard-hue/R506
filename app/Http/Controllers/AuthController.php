@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Jobs\EnvoyerEmailBienvenue;
 
 class AuthController extends Controller
 {
@@ -25,6 +26,7 @@ class AuthController extends Controller
                 "name" => $token->name,
             ];
         });
+
 
         return response()->json($listToken);
     }
@@ -68,6 +70,7 @@ class AuthController extends Controller
             "email" => $donnees["email"],
             "password" => Hash::make($donnees["password"]),
         ]);
+        EnvoyerEmailBienvenue::dispatch($user);
         $token = $user->createToken("api-token")->plainTextToken;
 
         return response()->json(["data" => $user, "token" => $token], 201);
