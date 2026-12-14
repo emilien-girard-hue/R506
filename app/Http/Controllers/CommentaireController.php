@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use App\Models\Commentaire;
 use App\Models\Contenu;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -25,7 +27,7 @@ class CommentaireController extends Controller
         return CommentaireResource::collection($commentaires->paginate(15));
     }
 
-    public function store(StoreCommentaireRequest $request, int $id)
+    public function store(Request $request, int $id): JsonResponse
     {
         $contenu = Contenu::find($id);
 
@@ -33,16 +35,21 @@ class CommentaireController extends Controller
             return response()->json(['message' => 'Contenu introuvable.'], 404);
         }
 
-        $donnees = $request->validated();
+        $validated = $request->validate([
+            'texte' => ['required', 'string'],
+        ]);
 
         $commentaire = new Commentaire();
-        $commentaire->texte = $donnees['texte'];
+        $commentaire->texte = $validated['texte'];
+        $commentaire->nom_auteur = $request->user()->name;
         $commentaire->contenu_id = $contenu->id;
         $commentaire->user_id = $request->user()->id;
-        $commentaire->nom_auteur = $request->user()->name;
         $commentaire->save();
 
-        $utilisateurAuteur = $contenu->auteur?->user;
+        // NotifierNouveauCommentaire::dispatch($commentaire);
+
+        $utilisateurAuteur = $commentaire->contenu->auteur->user;
+
         if ($utilisateurAuteur) {
             $utilisateurAuteur->notify(new NouveauCommentaire($commentaire));
         }

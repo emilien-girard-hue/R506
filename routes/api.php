@@ -91,7 +91,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/contenus', [ContenuController::class, 'store']);
     Route::put('/contenus/{id}', [ContenuController::class, 'update'])->middleware("can:update, contenu");
     Route::delete('/contenus/{id}', [ContenuController::class, 'destroy']);
-    Route::post('/contenus/{id}/commentaires', [CommentaireController::class, 'store']);
+    Route::post('/contenus/{contenu}/commentaires', [CommentaireController::class, 'store']);
     Route::delete('/contenus/{contenu}/commentaires/{commentaire}', [CommentaireController::class, 'destroy'])->middleware('can:delete,commentaire');
     Route::post('/exports/contenus', [ContenuController::class, 'export']);
     Route::get('/exports/contenus', [ContenuController::class, 'getExport']);
