@@ -27,7 +27,6 @@ class AuthController extends Controller
             ];
         });
 
-
         return response()->json($listToken);
     }
 
@@ -48,12 +47,18 @@ class AuthController extends Controller
 
         $user->password = Hash::make($donnees["nouveau_mot_de_passe"]);
         $user->save();
-        return response()->json(["messsage" => "Votre mot de passe à été modifié"], 201);
+        return response()->json(["message" => "Votre mot de passe a été modifié"], 201);
     }
 
     public function destroy(Request $request, int $id)
     {
-        $request->user()->tokens->where("id", $id)->first()->delete();
+        $token = $request->user()->tokens()->where("id", $id)->first();
+
+        if (!$token) {
+            return response()->json(['message' => 'Token introuvable.'], 404);
+        }
+
+        $token->delete();
         return response()->json(['message' => 'Deconnexion reussie.'], 200);
     }
 
@@ -98,5 +103,26 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Deconnexion reussie.'], 200);
+    }
+
+    public function mesNotifications(Request $request)
+    {
+        return response()->json([
+            'data' => $request->user()->notifications,
+        ], 200);
+    }
+
+    public function marquerNotificationLue(Request $request, string $id)
+    {
+        $notification = $request->user()->notifications()
+            ->where('id', $id)
+            ->first();
+
+        if (!$notification) {
+            return response()->json(['message' => 'Notification introuvable.'], 404);
+        }
+
+        $notification->markAsRead();
+        return response()->json(['message' => 'Notification marquée comme lue.'], 200);
     }
 }

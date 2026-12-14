@@ -49,7 +49,7 @@ use Illuminate\Support\Facades\Route;
 
 
 //                      CODE TD3 Partie 5
-// Route::get('/auteurs', [AuteurController::class, 'index']);
+// Route::get('/auteurs', [Auteu arController::class, 'index']);
 // Route::get('/auteurs/{id}', [AuteurController::class, 'show']);
 // Route::get('/auteurs/{id}', [AuteurController::class, 'show']);
 // Route::post('/auteurs', [AuteurController::class, 'store']);
@@ -107,6 +107,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get("/me/tokens", [AuthController::class, 'indexToken']);
     Route::put("/me/password", [AuthController::class, 'update']);
     Route::delete("/me/tokens/{id}", [AuthController::class, 'destroy']);
+
+    Route::get('/me/notifications', [AuthController::class, 'mesNotifications']);
+    Route::put('/me/notifications/{id}/read', [AuthController::class, 'marquerNotificationLue']);
 });
 
 Route::get('/contenus-recherche', [ContenuController::class, 'rechercheVulnerable']);

@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Commentaire;
 use App\Models\Contenu;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreCommentaireRequest;
 use App\Http\Resources\CommentaireResource;
-use App\Jobs\NotifierNouveauCommentaire;
+use App\Notifications\NouveauCommentaire;
 
 class CommentaireController extends Controller
 {
@@ -15,11 +15,17 @@ class CommentaireController extends Controller
 
     public function index($id)
     {
+        $contenu = Contenu::find($id);
+
+        if (!$contenu) {
+            return response()->json(['message' => 'Contenu introuvable.'], 404);
+        }
+
         $commentaires = Commentaire::where('contenu_id', $id);
         return CommentaireResource::collection($commentaires->paginate(15));
     }
 
-    public function store(Request $request, int $id)
+    public function store(StoreCommentaireRequest $request, int $id)
     {
         $contenu = Contenu::find($id);
 
@@ -27,9 +33,7 @@ class CommentaireController extends Controller
             return response()->json(['message' => 'Contenu introuvable.'], 404);
         }
 
-        $donnees = $request->validate([
-            'texte' => 'required|string|max:1023',
-        ]);
+        $donnees = $request->validated();
 
         $commentaire = new Commentaire();
         $commentaire->texte = $donnees['texte'];
@@ -38,7 +42,10 @@ class CommentaireController extends Controller
         $commentaire->nom_auteur = $request->user()->name;
         $commentaire->save();
 
-        NotifierNouveauCommentaire::dispatch($commentaire);
+        $utilisateurAuteur = $contenu->auteur?->user;
+        if ($utilisateurAuteur) {
+            $utilisateurAuteur->notify(new NouveauCommentaire($commentaire));
+        }
 
         return response()->json(['data' => $commentaire], 201);
     }
